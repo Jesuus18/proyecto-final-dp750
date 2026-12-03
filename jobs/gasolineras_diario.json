@@ -1,0 +1,111 @@
+{
+  "email_notifications": {
+    "no_alert_for_skipped_runs": false
+  },
+  "environments": [
+    {
+      "environment_key": "Default",
+      "spec": {
+        "environment_version": "6"
+      }
+    }
+  ],
+  "format": "MULTI_TASK",
+  "max_concurrent_runs": 1,
+  "name": "gasolineras_diario",
+  "parameters": [
+    {
+      "default": "{{job.start_time.day}}-{{job.start_time.month}}-{{job.start_time.year}}",
+      "name": "desde"
+    },
+    {
+      "default": "{{job.start_time.day}}-{{job.start_time.month}}-{{job.start_time.year}}",
+      "name": "hasta"
+    },
+    {
+      "default": "no",
+      "name": "datos_prueba"
+    }
+  ],
+  "performance_target": "PERFORMANCE_OPTIMIZED",
+  "queue": {
+    "enabled": true
+  },
+  "schedule": {
+    "pause_status": "PAUSED",
+    "quartz_cron_expression": "7 0 8 * * ?",
+    "timezone_id": "Europe/Madrid"
+  },
+  "tasks": [
+    {
+      "disable_auto_optimization": true,
+      "disabled": false,
+      "email_notifications": {},
+      "max_retries": 1,
+      "min_retry_interval_millis": 60000,
+      "notebook_task": {
+        "notebook_path": "/Workspace/Users/<usuario>/proyecto-gasolineras/01_bronze",
+        "source": "WORKSPACE"
+      },
+      "retry_on_timeout": false,
+      "run_if": "ALL_SUCCESS",
+      "task_key": "bronze",
+      "timeout_seconds": 0,
+      "webhook_notifications": {}
+    },
+    {
+      "depends_on": [
+        {
+          "task_key": "bronze"
+        }
+      ],
+      "disabled": false,
+      "email_notifications": {},
+      "notebook_task": {
+        "notebook_path": "/Workspace/Users/<usuario>/proyecto-gasolineras/02_silver",
+        "source": "WORKSPACE"
+      },
+      "run_if": "ALL_SUCCESS",
+      "task_key": "silver",
+      "timeout_seconds": 0,
+      "webhook_notifications": {}
+    },
+    {
+      "depends_on": [
+        {
+          "task_key": "silver"
+        }
+      ],
+      "disabled": false,
+      "email_notifications": {},
+      "environment_key": "Default",
+      "notebook_task": {
+        "notebook_path": "/Workspace/Users/<usuario>/proyecto-gasolineras/05_pruebas",
+        "source": "WORKSPACE"
+      },
+      "run_if": "ALL_SUCCESS",
+      "task_key": "pruebas",
+      "timeout_seconds": 0,
+      "webhook_notifications": {}
+    },
+    {
+      "depends_on": [
+        {
+          "task_key": "pruebas"
+        }
+      ],
+      "disabled": false,
+      "email_notifications": {},
+      "notebook_task": {
+        "notebook_path": "/Workspace/Users/<usuario>/proyecto-gasolineras/04_gold",
+        "source": "WORKSPACE"
+      },
+      "run_if": "ALL_SUCCESS",
+      "task_key": "gold",
+      "timeout_seconds": 0,
+      "webhook_notifications": {}
+    }
+  ],
+  "timeout_seconds": 0,
+  "webhook_notifications": {}
+}
